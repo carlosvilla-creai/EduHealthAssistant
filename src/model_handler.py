@@ -12,27 +12,35 @@ class QwenModelHandler:
         self.load_model()
 
     def load_model(self):
-        """Load and optimize Qwen 0.5B model for CPU inference"""
+        """Load and optimize a lightweight model for CPU inference"""
         try:
-            self.tokenizer = AutoTokenizer.from_pretrained("Qwen/Qwen-0.5B", trust_remote_code=True)
-            
+            # Using TinyLlama-1.1B-Chat which is open access and lightweight
+            model_name = "TinyLlama/TinyLlama-1.1B-Chat-v1.0"
+
+            self.tokenizer = AutoTokenizer.from_pretrained(
+                model_name,
+                trust_remote_code=True
+            )
+
             # Load model with optimizations
             self.model = AutoModelForCausalLM.from_pretrained(
-                "Qwen/Qwen-0.5B",
+                model_name,
                 torch_dtype=torch.float32,  # Use FP32 for CPU
                 trust_remote_code=True,
                 low_cpu_mem_usage=True
             )
-            
+
             # Optimize model for inference
             self.model.eval()
             torch.set_grad_enabled(False)
-            
+
             # Quantize model to reduce memory usage
             self.model = torch.quantization.quantize_dynamic(
                 self.model, {torch.nn.Linear}, dtype=torch.qint8
             )
-            
+
+            print("Model loaded successfully!")
+
         except Exception as e:
             print(f"Error loading model: {str(e)}")
             raise
@@ -40,8 +48,11 @@ class QwenModelHandler:
     def generate_response(self, prompt: str, max_time: int = 30) -> Optional[str]:
         """Generate response with timeout"""
         try:
-            inputs = self.tokenizer(prompt, return_tensors="pt")
-            
+            # Format prompt for chat
+            formatted_prompt = f"<human>: {prompt}\n<assistant>:"
+
+            inputs = self.tokenizer(formatted_prompt, return_tensors="pt")
+
             with torch.no_grad():
                 outputs = self.model.generate(
                     inputs["input_ids"],
@@ -51,15 +62,21 @@ class QwenModelHandler:
                     do_sample=True,
                     pad_token_id=self.tokenizer.pad_token_id
                 )
-            
+
             response = self.tokenizer.decode(outputs[0], skip_special_tokens=True)
-            
+
             # Clean up memory
             del outputs, inputs
             gc.collect()
-            
-            return response.strip()
-            
+
+            # Extract only the assistant's response
+            try:
+                response = response.split("<assistant>:")[-1].strip()
+            except:
+                response = response.strip()
+
+            return response
+
         except Exception as e:
             print(f"Error generating response: {str(e)}")
             return None
