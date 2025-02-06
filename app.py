@@ -6,7 +6,7 @@ from src.utils import clean_text, format_response, timeout_handler
 import time
 
 # Initialize components
-@st.cache_resource(show_spinner="Loading AI model... This may take a few minutes...")
+@st.cache_resource(show_spinner="Cargando modelo de IA... Esto puede tomar unos minutos...")
 def init_components():
     components = {
         'cache': CacheManager(),
@@ -21,24 +21,24 @@ def init_components():
         components['is_ready'] = True
         return components
     except Exception as e:
-        st.error(f"Error initializing model: {str(e)}")
-        st.info("Using simplified responses until model is ready.")
+        st.error(f"Error al inicializar el modelo: {str(e)}")
+        st.info("Usando respuestas simplificadas hasta que el modelo esté listo.")
         return components
 
 def main():
     st.set_page_config(
-        page_title="Chihuahua Educational Services Chatbot",
+        page_title="Asistente Educativo de Chihuahua",
         page_icon="🎓",
         layout="wide"
     )
 
     # Main title and description
-    st.title("🎓 Chihuahua Educational Services Assistant")
+    st.title("🎓 Asistente de Servicios Educativos de Chihuahua")
     st.markdown("""
-    Welcome! I can help you find information about:
-    - Educational institutions and services
-    - Mental health resources
-    - Student support services
+    ¡Bienvenido! Puedo ayudarte a encontrar información sobre:
+    - Instituciones y servicios educativos
+    - Recursos de salud mental
+    - Servicios de apoyo estudiantil
     """)
 
     # Initialize components with loading state
@@ -46,8 +46,8 @@ def main():
 
     # Show loading message only if model is not ready
     if not components['is_ready']:
-        st.warning("⚠️ El modelo de IA está cargando. Puedes hacer preguntas mientras tanto, pero las respuestas serán limitadas. / The AI model is loading. You can still ask questions, but responses will be limited.")
-        st.info("Loading language model... This may take several minutes on first run.")
+        st.warning("⚠️ El modelo de IA está cargando. Puedes hacer preguntas mientras tanto, pero las respuestas serán limitadas.")
+        st.info("Cargando modelo de lenguaje... Esto puede tomar varios minutos en la primera ejecución.")
 
     # Initialize session state for chat history
     if 'messages' not in st.session_state:
@@ -59,8 +59,8 @@ def main():
             st.markdown(message["content"])
 
     # Chat input
-    input_placeholder = ("Ask me about educational services in Chihuahua..." if components['is_ready'] 
-                        else "Pregúntame mientras el modelo carga... / Ask questions while the model loads...")
+    input_placeholder = ("Pregunta sobre servicios educativos en Chihuahua..." if components['is_ready'] 
+                        else "Puedes hacer preguntas mientras el modelo carga...")
 
     if prompt := st.chat_input(input_placeholder):
         # Add user message to chat history
@@ -80,7 +80,7 @@ def main():
             if cached_response:
                 response = cached_response
             else:
-                thinking_placeholder.markdown("🤔 Procesando tu pregunta... / Processing your question...")
+                thinking_placeholder.markdown("🤔 Procesando tu pregunta...")
 
                 try:
                     if not components['is_ready'] or components['model'] is None:
@@ -98,7 +98,7 @@ def main():
                         components['cache'].cache_response(cleaned_prompt, response)
 
                 except Exception as e:
-                    st.error(f"An error occurred: {str(e)}")
+                    st.error(f"Ocurrió un error: {str(e)}")
                     response = components['fallback'].get_fallback_response(cleaned_prompt)
 
             # Format and display response
@@ -115,7 +115,7 @@ def main():
     st.markdown(
         """
         <div style='text-align: center'>
-            <p>Educational Services Chatbot for Chihuahua | Built with Streamlit and TinyLlama</p>
+            <p>Chatbot de Servicios Educativos para Chihuahua | Desarrollado con Streamlit y TinyLlama</p>
         </div>
         """,
         unsafe_allow_html=True
