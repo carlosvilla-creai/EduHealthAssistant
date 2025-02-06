@@ -22,22 +22,24 @@ class QwenModelHandler:
                 trust_remote_code=True
             )
 
-            # Load model with optimizations
+            # Load model with basic optimizations
             self.model = AutoModelForCausalLM.from_pretrained(
                 model_name,
                 torch_dtype=torch.float32,  # Use FP32 for CPU
-                trust_remote_code=True,
-                low_cpu_mem_usage=True
+                trust_remote_code=True
             )
 
             # Optimize model for inference
             self.model.eval()
             torch.set_grad_enabled(False)
 
-            # Quantize model to reduce memory usage
-            self.model = torch.quantization.quantize_dynamic(
-                self.model, {torch.nn.Linear}, dtype=torch.qint8
-            )
+            # Basic quantization for memory efficiency
+            try:
+                self.model = torch.quantization.quantize_dynamic(
+                    self.model, {torch.nn.Linear}, dtype=torch.qint8
+                )
+            except Exception as e:
+                print(f"Warning: Quantization failed, using model without quantization: {str(e)}")
 
             print("Model loaded successfully!")
 
