@@ -15,17 +15,15 @@ def init_components():
         'is_ready': False
     }
 
-    with st.spinner('Initializing... Please wait, this may take a few minutes on first load.'):
-        try:
-            # Load model with progress indicator
-            st.info('Loading language model... This may take several minutes on first run.')
-            components['model'] = QwenModelHandler()
-            components['is_ready'] = True
-            return components
-        except Exception as e:
-            st.error(f"Error initializing model: {str(e)}")
-            st.info("Using simplified responses until model is ready.")
-            return components
+    try:
+        # Initialize the model
+        components['model'] = QwenModelHandler()
+        components['is_ready'] = True
+        return components
+    except Exception as e:
+        st.error(f"Error initializing model: {str(e)}")
+        st.info("Using simplified responses until model is ready.")
+        return components
 
 def main():
     st.set_page_config(
@@ -46,9 +44,10 @@ def main():
     # Initialize components with loading state
     components = init_components()
 
-    # Show model status
+    # Show loading message only if model is not ready
     if not components['is_ready']:
-        st.warning("⚠️ The AI model is still loading. You can still ask questions, but responses will be limited.")
+        st.warning("⚠️ El modelo de IA está cargando. Puedes hacer preguntas mientras tanto, pero las respuestas serán limitadas. / The AI model is loading. You can still ask questions, but responses will be limited.")
+        st.info("Loading language model... This may take several minutes on first run.")
 
     # Initialize session state for chat history
     if 'messages' not in st.session_state:
@@ -60,7 +59,10 @@ def main():
             st.markdown(message["content"])
 
     # Chat input
-    if prompt := st.chat_input("Ask me about educational services in Chihuahua..." if components['is_ready'] else "You can ask questions while the AI model loads..."):
+    input_placeholder = ("Ask me about educational services in Chihuahua..." if components['is_ready'] 
+                        else "Pregúntame mientras el modelo carga... / Ask questions while the model loads...")
+
+    if prompt := st.chat_input(input_placeholder):
         # Add user message to chat history
         st.session_state.messages.append({"role": "user", "content": prompt})
         with st.chat_message("user"):
@@ -78,7 +80,7 @@ def main():
             if cached_response:
                 response = cached_response
             else:
-                thinking_placeholder.markdown("🤔 Processing your question...")
+                thinking_placeholder.markdown("🤔 Procesando tu pregunta... / Processing your question...")
 
                 try:
                     if not components['is_ready'] or components['model'] is None:

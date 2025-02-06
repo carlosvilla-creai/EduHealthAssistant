@@ -1,13 +1,30 @@
 {
-    "education": "Educational services in Chihuahua include public and private universities, technical schools, and language centers. The main institutions are Universidad Autónoma de Chihuahua (UACH) and Instituto Tecnológico de Chihuahua (ITCH).",
-    
-    "mental": "Mental health services in Chihuahua are available through public hospitals, private clinics, and specialized centers. The Instituto Chihuahuense de Salud Mental (ICHSAM) provides various mental health services.",
-    
-    "school": "Chihuahua has numerous schools at all levels, from primary to higher education. The public education system is managed by the Secretaría de Educación y Deporte.",
-    
-    "university": "The main universities in Chihuahua include UACH (Universidad Autónoma de Chihuahua), ITCH (Instituto Tecnológico de Chihuahua), and various private institutions.",
-    
-    "counseling": "Counseling services are available through various institutions including hospitals, universities, and private practices. Many offer both in-person and online sessions.",
-    
-    "default": "I can provide information about educational and mental health services in Chihuahua. Please specify what information you're looking for."
+    "education": {
+        "en": "Educational services in Chihuahua include public and private universities, technical schools, and language centers. The main institutions are Universidad Autónoma de Chihuahua (UACH) and Instituto Tecnológico de Chihuahua (ITCH).",
+        "es": "Los servicios educativos en Chihuahua incluyen universidades públicas y privadas, escuelas técnicas y centros de idiomas. Las principales instituciones son la Universidad Autónoma de Chihuahua (UACH) y el Instituto Tecnológico de Chihuahua (ITCH)."
+    },
+    "mental": {
+        "en": "Mental health services in Chihuahua are available through public hospitals, private clinics, and specialized centers. The Instituto Chihuahuense de Salud Mental (ICHSAM) provides various mental health services.",
+        "es": "Los servicios de salud mental en Chihuahua están disponibles a través de hospitales públicos, clínicas privadas y centros especializados. El Instituto Chihuahuense de Salud Mental (ICHSAM) ofrece diversos servicios de salud mental."
+    },
+    "school": {
+        "en": "Chihuahua has numerous schools at all levels, from primary to higher education. The public education system is managed by the Secretaría de Educación y Deporte.",
+        "es": "Chihuahua cuenta con numerosas escuelas en todos los niveles, desde primaria hasta educación superior. El sistema de educación pública es administrado por la Secretaría de Educación y Deporte."
+    },
+    "university": {
+        "en": "The main universities in Chihuahua include UACH (Universidad Autónoma de Chihuahua), ITCH (Instituto Tecnológico de Chihuahua), and various private institutions.",
+        "es": "Las principales universidades en Chihuahua incluyen la UACH (Universidad Autónoma de Chihuahua), el ITCH (Instituto Tecnológico de Chihuahua), y varias instituciones privadas."
+    },
+    "counseling": {
+        "en": "Counseling services are available through various institutions including hospitals, universities, and private practices. Many offer both in-person and online sessions.",
+        "es": "Los servicios de consejería están disponibles a través de varias instituciones, incluyendo hospitales, universidades y consultorios privados. Muchos ofrecen sesiones tanto presenciales como en línea."
+    },
+    "greeting": {
+        "en": "Hello! I'm here to help you find information about educational and health services in Chihuahua. How can I assist you today?",
+        "es": "¡Hola! Estoy aquí para ayudarte a encontrar información sobre servicios educativos y de salud en Chihuahua. ¿Cómo puedo ayudarte hoy?"
+    },
+    "default": {
+        "en": "I can provide information about educational and mental health services in Chihuahua. Please specify what information you're looking for.",
+        "es": "Puedo proporcionarte información sobre servicios educativos y de salud mental en Chihuahua. Por favor, especifica qué información estás buscando."
+    }
 }
