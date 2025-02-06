@@ -20,10 +20,15 @@ class QwenModelHandler:
             print("Step 1/4: Preparing to load TinyLlama model...")
             model_name = "TinyLlama/TinyLlama-1.1B-Chat-v1.0"
 
+            # Clear memory before loading
+            gc.collect()
+            torch.cuda.empty_cache() if torch.cuda.is_available() else None
+
             print("Step 2/4: Loading tokenizer...")
             self.tokenizer = AutoTokenizer.from_pretrained(
                 model_name,
-                trust_remote_code=True
+                trust_remote_code=True,
+                model_max_length=512  # Limit context size for faster loading
             )
 
             print("Step 3/4: Loading model...")
@@ -31,7 +36,8 @@ class QwenModelHandler:
             self.model = AutoModelForCausalLM.from_pretrained(
                 model_name,
                 torch_dtype=torch.float32,  # Use FP32 for CPU
-                trust_remote_code=True
+                trust_remote_code=True,
+                device_map='auto'  # Let accelerate handle device placement
             )
 
             print("Step 4/4: Optimizing model for inference...")
@@ -60,17 +66,24 @@ class QwenModelHandler:
             # Format prompt for chat
             formatted_prompt = f"<human>: {prompt}\n<assistant>:"
 
-            inputs = self.tokenizer(formatted_prompt, return_tensors="pt")
+            inputs = self.tokenizer(formatted_prompt, return_tensors="pt", max_length=self.max_length, truncation=True)
 
             with torch.no_grad():
+                start_time = time.time()
                 outputs = self.model.generate(
                     inputs["input_ids"],
                     max_length=self.max_length,
                     num_return_sequences=1,
                     temperature=0.7,
                     do_sample=True,
-                    pad_token_id=self.tokenizer.pad_token_id
+                    pad_token_id=self.tokenizer.pad_token_id,
+                    attention_mask=inputs["attention_mask"]
                 )
+
+                # Check if generation exceeded timeout
+                if time.time() - start_time > max_time:
+                    print("Response generation timed out")
+                    return None
 
             response = self.tokenizer.decode(outputs[0], skip_special_tokens=True)
 
