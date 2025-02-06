@@ -6,13 +6,26 @@ from src.utils import clean_text, format_response, timeout_handler
 import time
 
 # Initialize components
-@st.cache_resource
+@st.cache_resource(show_spinner="Loading AI model... This may take a few minutes...")
 def init_components():
-    return {
-        'model': QwenModelHandler(),
-        'cache': CacheManager(),
-        'fallback': FallbackHandler()
-    }
+    with st.spinner('Initializing... Please wait, this may take a few minutes on first load.'):
+        try:
+            components = {
+                'cache': CacheManager(),
+                'fallback': FallbackHandler()
+            }
+            # Load model with progress indicator
+            st.info('Loading language model... This may take a few minutes on first run.')
+            components['model'] = QwenModelHandler()
+            return components
+        except Exception as e:
+            st.error(f"Error initializing components: {str(e)}")
+            st.info("Using fallback responses until model is ready.")
+            return {
+                'model': None,
+                'cache': CacheManager(),
+                'fallback': FallbackHandler()
+            }
 
 def main():
     st.set_page_config(
@@ -20,9 +33,6 @@ def main():
         page_icon="🎓",
         layout="wide"
     )
-
-    # Initialize components
-    components = init_components()
 
     # Main title and description
     st.title("🎓 Chihuahua Educational Services Assistant")
@@ -32,6 +42,9 @@ def main():
     - Mental health resources
     - Student support services
     """)
+
+    # Initialize components with loading state
+    components = init_components()
 
     # Initialize session state for chat history
     if 'messages' not in st.session_state:
@@ -54,7 +67,7 @@ def main():
 
         # Check cache first
         cached_response = components['cache'].get_cached_response(cleaned_prompt)
-        
+
         if cached_response:
             response = cached_response
         else:
@@ -64,18 +77,21 @@ def main():
                 thinking_placeholder.markdown("🤔 Thinking...")
 
                 try:
-                    # Generate response with timeout
-                    response = timeout_handler(
-                        components['model'].generate_response
-                    )(cleaned_prompt)
-
-                    # Use fallback if model fails
-                    if not response:
+                    if components['model'] is None:
                         response = components['fallback'].get_fallback_response(cleaned_prompt)
-                    
+                    else:
+                        # Generate response with timeout
+                        response = timeout_handler(
+                            components['model'].generate_response
+                        )(cleaned_prompt)
+
+                        # Use fallback if model fails
+                        if not response:
+                            response = components['fallback'].get_fallback_response(cleaned_prompt)
+
                     # Cache the successful response
                     components['cache'].cache_response(cleaned_prompt, response)
-                    
+
                 except Exception as e:
                     st.error(f"An error occurred: {str(e)}")
                     response = components['fallback'].get_fallback_response(cleaned_prompt)
@@ -84,15 +100,17 @@ def main():
                 formatted_response = format_response(response)
                 thinking_placeholder.markdown(formatted_response)
 
-        # Add assistant response to chat history
-        st.session_state.messages.append({"role": "assistant", "content": formatted_response})
+                # Add assistant response to chat history
+                st.session_state.messages.append(
+                    {"role": "assistant", "content": formatted_response}
+                )
 
     # Add footer
     st.markdown("---")
     st.markdown(
         """
         <div style='text-align: center'>
-            <p>Educational Services Chatbot for Chihuahua | Built with Streamlit and Qwen 0.5B</p>
+            <p>Educational Services Chatbot for Chihuahua | Built with Streamlit and TinyLlama</p>
         </div>
         """,
         unsafe_allow_html=True

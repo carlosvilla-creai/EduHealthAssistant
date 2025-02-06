@@ -2,6 +2,7 @@ import torch
 from transformers import AutoTokenizer, AutoModelForCausalLM
 from typing import Optional
 import gc
+import time
 
 class QwenModelHandler:
     def __init__(self):
@@ -9,19 +10,23 @@ class QwenModelHandler:
         self.tokenizer = None
         self.device = torch.device("cpu")
         self.max_length = 512
+        print("Starting model initialization...")
         self.load_model()
 
     def load_model(self):
         """Load and optimize a lightweight model for CPU inference"""
+        start_time = time.time()
         try:
-            # Using TinyLlama-1.1B-Chat which is open access and lightweight
+            print("Step 1/4: Preparing to load TinyLlama model...")
             model_name = "TinyLlama/TinyLlama-1.1B-Chat-v1.0"
 
+            print("Step 2/4: Loading tokenizer...")
             self.tokenizer = AutoTokenizer.from_pretrained(
                 model_name,
                 trust_remote_code=True
             )
 
+            print("Step 3/4: Loading model...")
             # Load model with basic optimizations
             self.model = AutoModelForCausalLM.from_pretrained(
                 model_name,
@@ -29,6 +34,7 @@ class QwenModelHandler:
                 trust_remote_code=True
             )
 
+            print("Step 4/4: Optimizing model for inference...")
             # Optimize model for inference
             self.model.eval()
             torch.set_grad_enabled(False)
@@ -41,7 +47,8 @@ class QwenModelHandler:
             except Exception as e:
                 print(f"Warning: Quantization failed, using model without quantization: {str(e)}")
 
-            print("Model loaded successfully!")
+            elapsed_time = time.time() - start_time
+            print(f"Model loaded successfully in {elapsed_time:.2f} seconds!")
 
         except Exception as e:
             print(f"Error loading model: {str(e)}")
