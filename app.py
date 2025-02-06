@@ -8,24 +8,24 @@ import time
 # Initialize components
 @st.cache_resource(show_spinner="Loading AI model... This may take a few minutes...")
 def init_components():
+    components = {
+        'cache': CacheManager(),
+        'fallback': FallbackHandler(),
+        'model': None,
+        'is_ready': False
+    }
+
     with st.spinner('Initializing... Please wait, this may take a few minutes on first load.'):
         try:
-            components = {
-                'cache': CacheManager(),
-                'fallback': FallbackHandler()
-            }
             # Load model with progress indicator
-            st.info('Loading language model... This may take a few minutes on first run.')
+            st.info('Loading language model... This may take several minutes on first run.')
             components['model'] = QwenModelHandler()
+            components['is_ready'] = True
             return components
         except Exception as e:
-            st.error(f"Error initializing components: {str(e)}")
-            st.info("Using fallback responses until model is ready.")
-            return {
-                'model': None,
-                'cache': CacheManager(),
-                'fallback': FallbackHandler()
-            }
+            st.error(f"Error initializing model: {str(e)}")
+            st.info("Using simplified responses until model is ready.")
+            return components
 
 def main():
     st.set_page_config(
@@ -46,6 +46,10 @@ def main():
     # Initialize components with loading state
     components = init_components()
 
+    # Show model status
+    if not components['is_ready']:
+        st.warning("⚠️ The AI model is still loading. You can still ask questions, but responses will be limited.")
+
     # Initialize session state for chat history
     if 'messages' not in st.session_state:
         st.session_state.messages = []
@@ -56,7 +60,7 @@ def main():
             st.markdown(message["content"])
 
     # Chat input
-    if prompt := st.chat_input("Ask me about educational services in Chihuahua..."):
+    if prompt := st.chat_input("Ask me about educational services in Chihuahua..." if components['is_ready'] else "You can ask questions while the AI model loads..."):
         # Add user message to chat history
         st.session_state.messages.append({"role": "user", "content": prompt})
         with st.chat_message("user"):
@@ -68,42 +72,41 @@ def main():
         # Check cache first
         cached_response = components['cache'].get_cached_response(cleaned_prompt)
 
-        if cached_response:
-            response = cached_response
-        else:
-            # Show thinking message
-            with st.chat_message("assistant"):
-                thinking_placeholder = st.empty()
-                thinking_placeholder.markdown("🤔 Thinking...")
+        with st.chat_message("assistant"):
+            thinking_placeholder = st.empty()
+
+            if cached_response:
+                response = cached_response
+            else:
+                thinking_placeholder.markdown("🤔 Processing your question...")
 
                 try:
-                    if components['model'] is None:
+                    if not components['is_ready'] or components['model'] is None:
                         response = components['fallback'].get_fallback_response(cleaned_prompt)
                     else:
-                        # Generate response with timeout
                         response = timeout_handler(
                             components['model'].generate_response
                         )(cleaned_prompt)
 
-                        # Use fallback if model fails
                         if not response:
                             response = components['fallback'].get_fallback_response(cleaned_prompt)
 
-                    # Cache the successful response
-                    components['cache'].cache_response(cleaned_prompt, response)
+                    # Cache successful responses
+                    if response:
+                        components['cache'].cache_response(cleaned_prompt, response)
 
                 except Exception as e:
                     st.error(f"An error occurred: {str(e)}")
                     response = components['fallback'].get_fallback_response(cleaned_prompt)
 
-                # Format and display response
-                formatted_response = format_response(response)
-                thinking_placeholder.markdown(formatted_response)
+            # Format and display response
+            formatted_response = format_response(response)
+            thinking_placeholder.markdown(formatted_response)
 
-                # Add assistant response to chat history
-                st.session_state.messages.append(
-                    {"role": "assistant", "content": formatted_response}
-                )
+            # Add assistant response to chat history
+            st.session_state.messages.append(
+                {"role": "assistant", "content": formatted_response}
+            )
 
     # Add footer
     st.markdown("---")
