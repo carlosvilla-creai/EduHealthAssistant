@@ -37,21 +37,14 @@ class QwenModelHandler:
                 model_name,
                 torch_dtype=torch.float32,  # Use FP32 for CPU
                 trust_remote_code=True,
-                device_map='auto'  # Let accelerate handle device placement
+                device_map='auto',  # Let accelerate handle device placement
+                low_cpu_mem_usage=True  # Enable memory optimization
             )
 
             print("Step 4/4: Optimizing model for inference...")
             # Optimize model for inference
             self.model.eval()
             torch.set_grad_enabled(False)
-
-            # Basic quantization for memory efficiency
-            try:
-                self.model = torch.quantization.quantize_dynamic(
-                    self.model, {torch.nn.Linear}, dtype=torch.qint8
-                )
-            except Exception as e:
-                print(f"Warning: Quantization failed, using model without quantization: {str(e)}")
 
             elapsed_time = time.time() - start_time
             print(f"Model loaded successfully in {elapsed_time:.2f} seconds!")
