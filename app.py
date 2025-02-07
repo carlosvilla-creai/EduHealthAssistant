@@ -51,11 +51,20 @@ def main():
         )
         st.session_state.page_config_set = True
 
+    # Add header with credits
+    st.markdown(
+        """<div style='background-color: #f8f9fa; padding: 1rem; border-bottom: 1px solid #e5e5e5; margin-bottom: 1rem;'>
+        <h1 style='margin: 0; font-size: 1.5rem; text-align: center;'>🎓 Asistente de Servicios de Chihuahua</h1>
+        <p style='margin: 0.5rem 0 0 0; text-align: center; font-size: 0.8rem; color: #6c757d;'>
+        Desarrollado con Streamlit y Google Gemini</p>
+        </div>""",
+        unsafe_allow_html=True
+    )
+
     # Initialize components with caching
     components = init_components()
 
     # Performance optimization: Use cached welcome message
-    st.title("🎓 Asistente de Servicios de Chihuahua")
     st.markdown(get_welcome_message())
 
     # Show error message if model is not ready
@@ -69,10 +78,14 @@ def main():
     if 'messages' not in st.session_state:
         st.session_state.messages = []
 
+    # Create a container for chat history with max height
+    chat_container = st.container()
+
     # Performance optimization: Render chat history efficiently
-    for message in st.session_state.messages:
-        with st.chat_message(message["role"]):
-            st.markdown(message["content"])
+    with chat_container:
+        for message in st.session_state.messages:
+            with st.chat_message(message["role"]):
+                st.markdown(message["content"])
 
     # Chat input and response handling
     if prompt := st.chat_input("Pregunta sobre servicios educativos o de salud mental en Chihuahua..."):
@@ -81,57 +94,48 @@ def main():
 
         # Update UI for user message
         st.session_state.messages.append({"role": "user", "content": prompt})
-        with st.chat_message("user"):
-            st.markdown(prompt)
+        with chat_container:
+            with st.chat_message("user"):
+                st.markdown(prompt)
 
         # Check cache
         cached_response = components['cache'].get_cached_response(cleaned_prompt)
 
-        with st.chat_message("assistant"):
-            thinking_placeholder = st.empty()
+        with chat_container:
+            with st.chat_message("assistant"):
+                thinking_placeholder = st.empty()
 
-            try:
-                if cached_response:
-                    response = cached_response
-                else:
-                    thinking_placeholder.markdown("🤔 Analizando tu pregunta...")
-
-                    # Generate response with timeout
-                    response = components['model'].generate_response(cleaned_prompt)
-
-                    if response:
-                        # Cache successful response
-                        components['cache'].cache_response(cleaned_prompt, response)
+                try:
+                    if cached_response:
+                        response = cached_response
                     else:
-                        response = "Lo siento, hubo un problema al generar la respuesta. Por favor, intenta reformular tu pregunta."
+                        thinking_placeholder.markdown("🤔 Analizando tu pregunta...")
 
-            except Exception as e:
-                st.error(f"Error: {str(e)}")
-                response = "Lo siento, ocurrió un error. Por favor, intenta de nuevo más tarde."
+                        # Generate response with timeout
+                        response = components['model'].generate_response(cleaned_prompt)
 
-            # Format and display response
-            formatted_response = format_response(response)
-            thinking_placeholder.markdown(formatted_response)
+                        if response:
+                            # Cache successful response
+                            components['cache'].cache_response(cleaned_prompt, response)
+                        else:
+                            response = "Lo siento, hubo un problema al generar la respuesta. Por favor, intenta reformular tu pregunta."
 
-            # Update chat history
-            st.session_state.messages.append({
-                "role": "assistant",
-                "content": formatted_response
-            })
+                except Exception as e:
+                    st.error(f"Error: {str(e)}")
+                    response = "Lo siento, ocurrió un error. Por favor, intenta de nuevo más tarde."
+
+                # Format and display response
+                formatted_response = format_response(response)
+                thinking_placeholder.markdown(formatted_response)
+
+                # Update chat history
+                st.session_state.messages.append({
+                    "role": "assistant",
+                    "content": formatted_response
+                })
 
         # Performance optimization: Clear memory after response
         gc.collect()
-
-    # Add footer with minimal HTML
-    st.markdown("---")
-    st.markdown(
-        """<div style='text-align: center; position: fixed; bottom: 0; left: 0; 
-        right: 0; background-color: white; padding: 10px; z-index: 999; 
-        border-top: 1px solid #e5e5e5;'>
-        <p style='margin: 0;'>Chatbot de Servicios para Chihuahua | 
-        Desarrollado con Streamlit y Google Gemini</p></div>""",
-        unsafe_allow_html=True
-    )
 
 if __name__ == "__main__":
     main()
