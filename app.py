@@ -42,14 +42,25 @@ def get_welcome_message():
     """
 
 def main():
-    # Performance optimization: Set page config once
-    if 'page_config_set' not in st.session_state:
-        st.set_page_config(
-            page_title="Asistente de Chihuahua",
-            page_icon="🎓",
-            layout="wide"
-        )
-        st.session_state.page_config_set = True
+    # Set page config first
+    st.set_page_config(
+        page_title="Asistente de Chihuahua",
+        page_icon="🎓",
+        layout="wide"
+    )
+
+    # Custom CSS to increase chat input height
+    st.markdown("""
+        <style>
+        .stTextInput textarea {
+            height: 100px !important;
+            min-height: 100px !important;
+        }
+        .stTextInput {
+            margin-bottom: 2rem;
+        }
+        </style>
+    """, unsafe_allow_html=True)
 
     # Add header with credits
     st.markdown(
@@ -88,7 +99,7 @@ def main():
                 st.markdown(message["content"])
 
     # Chat input and response handling
-    if prompt := st.chat_input("Pregunta sobre servicios educativos o de salud mental en Chihuahua..."):
+    if prompt := st.chat_input("Pregunta sobre servicios educativos o de salud mental en Chihuahua...", key="chat_input"):
         # Clean input
         cleaned_prompt = clean_text(prompt)
 
