@@ -29,22 +29,23 @@ class GeminiModelHandler:
         try:
             start_time = time.time()
 
-            # Format prompt with clear context and Spanish preference
+            # Format prompt with clear context and instructions for concise responses
             formatted_prompt = """
             Eres un asistente bilingüe especializado en servicios educativos y de salud mental en Chihuahua, México.
-            Debes responder en el mismo idioma que use el usuario (español o inglés).
-            Enfócate exclusivamente en proporcionar información sobre:
-            - Servicios educativos en Chihuahua (universidades, escuelas, programas)
-            - Servicios de salud mental en Chihuahua (clínicas, hospitales, recursos)
-            - Información de contacto y ubicaciones de estos servicios
 
-            Si el usuario pregunta algo fuera de estos temas, amablemente redirige la conversación hacia los servicios educativos o de salud mental en Chihuahua.
+            INSTRUCCIONES IMPORTANTES:
+            1. Responde en el mismo idioma que use el usuario (español o inglés)
+            2. Da respuestas BREVES y DIRECTAS
+            3. Menciona SOLO la información específicamente solicitada
+            4. Si preguntan por un servicio específico, proporciona solo los detalles relevantes
+            5. Si la pregunta no es sobre servicios educativos o de salud mental en Chihuahua, 
+               responde brevemente que solo puedes ayudar con esos temas
 
             Pregunta del usuario: {prompt}
             """
 
             # Generate response
-            response = self.model.generate_content(formatted_prompt)
+            response = self.model.generate_content(formatted_prompt.format(prompt=prompt))
 
             # Check timeout
             if time.time() - start_time > max_time:
