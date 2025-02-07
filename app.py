@@ -126,8 +126,8 @@ def main():
     # Add footer
     st.markdown("---")
     st.markdown("""
-        <div style='text-align: center'>
-            <p>Chatbot de Servicios para Chihuahua | Desarrollado con Streamlit y TinyLlama</p>
+        <div style='text-align: center; position: fixed; bottom: 0; left: 0; right: 0; background-color: white; padding: 10px;'>
+            <p>Chatbot de Servicios para Chihuahua | Desarrollado con Streamlit, Google Gemini y TinyLlama</p>
         </div>
         """,
                 unsafe_allow_html=True)
