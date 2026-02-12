@@ -1,0 +1,51 @@
+# Python
+*.py[cod]
+*$py.class
+*.so
+__pycache__/
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual Environment
+venv/
+env/
+ENV/
+.venv/
+
+# Environment variables
+.env
+.env.local
+
+# Local development
+.local/
+
+# Streamlit
+.streamlit/secrets.toml
+
+# Cache
+cache.json
+*.cache
+
+# Uploads and media
+attached_assets/*
+!attached_assets/.gitkeep
+
+# Data (if sensitive)
+# data/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# UV/pip
+uv.lock
+.uv/
